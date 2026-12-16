@@ -37,11 +37,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.postgresql_flexible_server_virtual_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.source_server_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_server_virtual_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.replica_server_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_server_virtual_endpoints : (
         contains([for v in ["ReadWrite"] : lower(v)], lower(v.type))
       )
     ])
-    error_message = "must be one of: ReadWrite"
+    error_message = "must be one of: \"ReadWrite\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
